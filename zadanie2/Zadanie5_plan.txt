@@ -1,0 +1,200 @@
+[0m[1mdata.template_file.cloudinit: Reading...[0m[0m
+[0m[1mdata.template_file.cloudinit: Read complete after 0s [id=271c1c0079cf7a9b4bba96dae03344828f5cea9e6d0e1afb0f799dea8b6c1b4a][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+
+Terraform will perform the following actions:
+
+[1m  # module.mysql_cluster.yandex_mdb_mysql_cluster_v2.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_mdb_mysql_cluster_v2" "this" {
+      [32m+[0m[0m access                    = (known after apply)
+      [32m+[0m[0m backup_retain_period_days = 7
+      [32m+[0m[0m backup_window_start       = (known after apply)
+      [32m+[0m[0m deletion_protection       = false
+      [32m+[0m[0m description               = ""
+      [32m+[0m[0m disk_size_autoscaling     = (known after apply)
+      [32m+[0m[0m environment               = "PRESTABLE"
+      [32m+[0m[0m folder_id                 = (known after apply)
+      [32m+[0m[0m hosts                     = {
+          [32m+[0m[0m "host-1" = {
+              [32m+[0m[0m assign_public_ip   = false
+              [32m+[0m[0m fqdn               = (known after apply)
+              [32m+[0m[0m replication_source = (known after apply)
+              [32m+[0m[0m subnet_id          = (known after apply)
+              [32m+[0m[0m zone               = "ru-central1-a"
+            },
+        }
+      [32m+[0m[0m id                        = (known after apply)
+      [32m+[0m[0m maintenance_window        = (known after apply)
+      [32m+[0m[0m mysql_config              = (known after apply)
+      [32m+[0m[0m name                      = "example"
+      [32m+[0m[0m network_id                = (known after apply)
+      [32m+[0m[0m performance_diagnostics   = (known after apply)
+      [32m+[0m[0m version                   = "8.0"
+
+      [32m+[0m[0m resources {
+          [32m+[0m[0m disk_size          = 10
+          [32m+[0m[0m disk_type_id       = "network-ssd"
+          [32m+[0m[0m resource_preset_id = "s2.micro"
+        }
+    }
+
+[1m  # module.mysql_db_user.yandex_mdb_mysql_database_v2.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_mdb_mysql_database_v2" "this" {
+      [32m+[0m[0m cluster_id               = (known after apply)
+      [32m+[0m[0m deletion_protection_mode = "DELETION_PROTECTION_MODE_DISABLED"
+      [32m+[0m[0m id                       = (known after apply)
+      [32m+[0m[0m name                     = "test"
+    }
+
+[1m  # module.mysql_db_user.yandex_mdb_mysql_user.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_mdb_mysql_user" "this" {
+      [32m+[0m[0m authentication_plugin = (known after apply)
+      [32m+[0m[0m cluster_id            = (known after apply)
+      [32m+[0m[0m connection_manager    = (known after apply)
+      [32m+[0m[0m generate_password     = false
+      [32m+[0m[0m id                    = (known after apply)
+      [32m+[0m[0m name                  = "app"
+      [32m+[0m[0m password              = (sensitive value)
+
+      [32m+[0m[0m connection_limits (known after apply)
+
+      [32m+[0m[0m permission {
+          [32m+[0m[0m database_name = "test"
+          [32m+[0m[0m roles         = [
+              [32m+[0m[0m "ALL",
+            ]
+        }
+    }
+
+[1m  # module.vpc_dev.yandex_vpc_network.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_network" "this" {
+      [32m+[0m[0m created_at                = (known after apply)
+      [32m+[0m[0m default_security_group_id = (known after apply)
+      [32m+[0m[0m folder_id                 = (known after apply)
+      [32m+[0m[0m id                        = (known after apply)
+      [32m+[0m[0m labels                    = (known after apply)
+      [32m+[0m[0m name                      = "develop-network"
+      [32m+[0m[0m subnet_ids                = (known after apply)
+    }
+
+[1m  # module.vpc_dev.yandex_vpc_subnet.this["ru-central1-a"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "develop-ru-central1-a"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.0.11.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-a"
+    }
+
+[1m  # module.vpc_mysql.yandex_vpc_network.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_network" "this" {
+      [32m+[0m[0m created_at                = (known after apply)
+      [32m+[0m[0m default_security_group_id = (known after apply)
+      [32m+[0m[0m folder_id                 = (known after apply)
+      [32m+[0m[0m id                        = (known after apply)
+      [32m+[0m[0m labels                    = (known after apply)
+      [32m+[0m[0m name                      = "mysql-network"
+      [32m+[0m[0m subnet_ids                = (known after apply)
+    }
+
+[1m  # module.vpc_mysql.yandex_vpc_subnet.this["ru-central1-a"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "mysql-ru-central1-a"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.10.1.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-a"
+    }
+
+[1m  # module.vpc_mysql.yandex_vpc_subnet.this["ru-central1-b"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "mysql-ru-central1-b"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.10.2.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-b"
+    }
+
+[1m  # module.vpc_prod.yandex_vpc_network.this[0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_network" "this" {
+      [32m+[0m[0m created_at                = (known after apply)
+      [32m+[0m[0m default_security_group_id = (known after apply)
+      [32m+[0m[0m folder_id                 = (known after apply)
+      [32m+[0m[0m id                        = (known after apply)
+      [32m+[0m[0m labels                    = (known after apply)
+      [32m+[0m[0m name                      = "production-network"
+      [32m+[0m[0m subnet_ids                = (known after apply)
+    }
+
+[1m  # module.vpc_prod.yandex_vpc_subnet.this["ru-central1-a"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "production-ru-central1-a"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.0.1.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-a"
+    }
+
+[1m  # module.vpc_prod.yandex_vpc_subnet.this["ru-central1-b"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "production-ru-central1-b"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.0.2.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-b"
+    }
+
+[1m  # module.vpc_prod.yandex_vpc_subnet.this["ru-central1-d"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "production-ru-central1-d"
+      [32m+[0m[0m network_id     = (known after apply)
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.0.3.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-d"
+    }
+
+[1mPlan:[0m [0m12 to add, 0 to change, 0 to destroy.
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

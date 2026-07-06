@@ -1,0 +1,41 @@
+[0m[1mdata.template_file.cloudinit: Reading...[0m[0m
+[0m[1mdata.template_file.cloudinit: Read complete after 0s [id=271c1c0079cf7a9b4bba96dae03344828f5cea9e6d0e1afb0f799dea8b6c1b4a][0m
+[0m[1mmodule.analytics_vm.data.yandex_compute_image.image: Reading...[0m[0m
+[0m[1mmodule.marketing_vm.data.yandex_compute_image.image: Reading...[0m[0m
+[0m[1mmodule.vpc_prod.yandex_vpc_network.this: Refreshing state... [id=enp4imtbevs6p2gd6k8r][0m
+[0m[1mmodule.vpc_dev.yandex_vpc_network.this: Refreshing state... [id=enpvj01m747su88ocs9i][0m
+[0m[1mmodule.analytics_vm.data.yandex_compute_image.image: Read complete after 0s [id=fd8pbob4usfj6c497ape][0m
+[0m[1mmodule.marketing_vm.data.yandex_compute_image.image: Read complete after 0s [id=fd8pbob4usfj6c497ape][0m
+[0m[1mmodule.vpc_dev.yandex_vpc_subnet.this["ru-central1-a"]: Refreshing state... [id=e9b3i7q0tfc3fr1ckf7g][0m
+[0m[1mmodule.vpc_prod.yandex_vpc_subnet.this["ru-central1-b"]: Refreshing state... [id=e2l94qli92ategeajn64][0m
+[0m[1mmodule.vpc_prod.yandex_vpc_subnet.this["ru-central1-a"]: Refreshing state... [id=e9bt54csldjtagt0cjih][0m
+[0m[1mmodule.analytics_vm.yandex_compute_instance.vm: Refreshing state... [id=fhmbdql865bmt8m8e6ar][0m
+[0m[1mmodule.marketing_vm.yandex_compute_instance.vm: Refreshing state... [id=fhm5m6gn10k64ckto77n][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [32m+[0m create[0m
+
+Terraform will perform the following actions:
+
+[1m  # module.vpc_prod.yandex_vpc_subnet.this["ru-central1-d"][0m will be created
+[0m  [32m+[0m[0m resource "yandex_vpc_subnet" "this" {
+      [32m+[0m[0m created_at     = (known after apply)
+      [32m+[0m[0m folder_id      = (known after apply)
+      [32m+[0m[0m id             = (known after apply)
+      [32m+[0m[0m labels         = (known after apply)
+      [32m+[0m[0m name           = "production-ru-central1-d"
+      [32m+[0m[0m network_id     = "enp4imtbevs6p2gd6k8r"
+      [32m+[0m[0m v4_cidr_blocks = [
+          [32m+[0m[0m "10.0.3.0/24",
+        ]
+      [32m+[0m[0m v6_cidr_blocks = (known after apply)
+      [32m+[0m[0m zone           = "ru-central1-d"
+    }
+
+[1mPlan:[0m [0m1 to add, 0 to change, 0 to destroy.
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

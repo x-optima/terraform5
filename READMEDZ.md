@@ -110,11 +110,24 @@ Lock-файл создается автоматически в том же S3 bu
 <span style="color:black">
 
 
-1) 
+1) Копирем локально проект из предыдущего задания репо ***terraform4***, ветки ***terraform-04*** в проект ***terraform5***, ветку ***terraform-05***, подкаталог ***zadanie2***.  
+2) Далее работаем из каталога ***./terraform5/zadanie2***. Там лежит локальный state. Бакет и сервисный аккаунт уже созданы в YC.  
+3) Описываем в файле ***providers.tf*** блок ***backend***.  Так как как ***backend*** создаётся на этапе ***terraform init*** то он не видит статитческие ключи в ***terraform.tfvars***.  
+4) Экспортируем ключи в локальные перменные. ***S3 backend*** официально поддерживает эти переменные как способ аутентификации:  
+    export AWS_ACCESS_KEY_ID="XXXXXXX"  
+    export AWS_SECRET_ACCESS_KEY="XXXXXX"  
+5) Запускаем ***terraform init -migrate-state*** из этого же терминала. Видим, что файл ***terraform.tfstate*** перенесён в бакет.   
+6) Запускаем в том же терминале ***terraform console*** а в другом окне  -  ***terraform apply***.    
+7) Получаем ошибку. Наличие ***backend*** не даёт провайдеру ***aws*** использовать переменные из ***terraform.tfvars*** поэтому ошибка ***Error: failed to refresh cached credentials***.  
+8) Закомментируем блок создания бакета в ***main.tf*** и провайдер ***aws*** в ***providers.tf***. Сделам экспорт ключей во второй терминал.  Перезапускаем ***terraform apply***.  Видим ошибку блокировки ***state***. ***backend S3*** с ***use_lockfile = true*** пытается записать ***lock‑файл*** и видит уже существующийи получает ***PreconditionFailed***. Сообщает где хранится ***state*** и предотвращает параллельную запись.  
+9) Снимаем блокировку принудительно используюя ID из ошибки ***terraform force-unlock 31c8941b-acda-561a-aefb-eddcfc26a0d5*** с подтверждением.  
+10)  
+
+
 
 Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
+<a href="./zadanie2/providers.tf" target="_blank"> ./zadanie2/providers.tf </a>  
+
 
 
 Скриншоты.  
@@ -124,9 +137,7 @@ Lock-файл создается автоматически в том же S3 bu
 ![Задание 2. Скриншот 3](screenshots/scr2_3.png)  
 ![Задание 2. Скриншот 4](screenshots/scr2_4.png)  
 ![Задание 2. Скриншот 5](screenshots/scr2_5.png)  
-![Задание 2. Скриншот 6](screenshots/scr2_6.png)  
-![Задание 2. Скриншот 7](screenshots/scr2_7.png)  
-![Задание 2. Скриншот 8](screenshots/scr2_8.png)  
+
 
 
 ------

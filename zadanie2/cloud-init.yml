@@ -1,0 +1,21 @@
+#cloud-config
+
+#Описание пользователей, которых нужно создать на ВМ
+users:
+  - name: ${vm_user}                 #Имя пользователя подставляется из Terraform (vm_user)
+    groups: sudo                     #Добавляем пользователя в группу sudo
+    shell: /bin/bash                 #Устанавливаем /bin/bash как оболочку по умолчанию
+    sudo: "ALL=(ALL) NOPASSWD:ALL"   #Разрешаем sudo без ввода пароля
+    ssh_authorized_keys: ${ssh_keys} #Список SSH-ключей, подставляется из Terraform
+
+#Включаем обновление списка пакетов перед установкой
+package_update: true
+
+#Пакеты, которые нужно установить при первичном запуске ВМ nginx
+packages:
+  - nginx                       #Устанавливаем nginx из репозитория дистрибутива
+
+#Команды, которые cloud-init выполнит после установки пакетов
+runcmd:
+  - systemctl enable nginx      #Включаем автозапуск nginx при старте ВМ
+  - systemctl start nginx       #Немедленно запускаем nginx

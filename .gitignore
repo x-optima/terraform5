@@ -1,0 +1,21 @@
+#gitignore
+
+# Локальные директории Terraform (провайдеры, кэш)
+**/.terraform/
+
+# Состояние инфраструктуры
+*.tfstate
+*.tfstate.*
+
+# Персональные переменные и секреты (во всех подпапках)
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+
+# Каталог с секретами Vault
+vault/
+vault/**
+
+# Локальный конфиг Terraform
+.terraformrc
+terraform.rc
