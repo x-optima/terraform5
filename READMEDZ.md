@@ -161,13 +161,17 @@ Lock-файл создается автоматически в том же S3 bu
 6) Неиспользуемые входные переменые ....
 7) В общем в ходе выполнения заданиЯ часть кода была закомментирована и теперь "зависли" переменные. Всё исправл.  Ошибок ноль.
 8) Теперь запустим команду ***cheсkov -d .***.  Команда нашла ошибки. Часть исправим, а ещё часть пропустим. ***сheckov*** поддерживает inline‑пропуски через комментарий формата ***checkov:skip=<check_id>:<reason>***.    
-9)  
-
+9) Запускаем ***terraform init***. Получаем ошибку бэкенда. Комментируем бэкенд S3. Запускаем ***terraform init -reconfigure***. Ok 
+10) Запускаем ***terraform plan***. Получаем снова ошибку бэкенда. 
+11) Удаляем каталог ***.terraform*** и ***.terraform.lock.hcl***.  
+12) Включим локальный бэкенд ***backend "local" {}*** и переинициализируемся ***terraform init -migrate-state***.  
+13) Запускаем ***terraform plan***. Terraform выводит предупреждения о значениях для переменных из общего ***terraform.tfvars***, которые в zadanie2 не объявлены. Конфигурация при этом согласована со state, изменений нет.  
+14) 
 
 
 Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
+<a href="./zadanie2/terraform-plan.txt" target="_blank"> ./zadaine2/terraform-plan.txt </a>  
+
 
 
 Скриншоты.  
@@ -180,6 +184,12 @@ Lock-файл создается автоматически в том же S3 bu
 ![Задание 3. Скриншот 6](screenshots/scr3_6.png)  
 ![Задание 3. Скриншот 7](screenshots/scr3_7.png)  
 ![Задание 3. Скриншот 8](screenshots/scr3_8.png)  
+![Задание 3. Скриншот 9](screenshots/scr3_9.png)  
+![Задание 3. Скриншот 10](screenshots/scr3_10.png)  
+![Задание 3. Скриншот 11](screenshots/scr3_11.png)  
+![Задание 3. Скриншот 12](screenshots/scr3_12.png)  
+![Задание 3. Скриншот 13](screenshots/scr3_13.png)  
+
 
 
 ------
