@@ -3,10 +3,26 @@
 terraform {
   required_providers {
     yandex = {
-      source = "yandex-cloud/yandex"
-      #version = "0.213.0"
+      source  = "yandex-cloud/yandex"
+      version = "0.213.0"
+    }
+
+    template = {
+      source  = "hashicorp/template"
+      version = "~> 2.2"
+    }
+
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+
+    vault = {
+      source  = "hashicorp/vault"
+      version = "~> 4.0"
     }
   }
+ 
   required_version = ">=1.12.0"
 
   #Описание backend — где хранится state Terraform. Здесь переводим state в S3‑совместимое хранилище Yandex Object Storage
