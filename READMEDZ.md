@@ -436,22 +436,7 @@ Cтадии:
 <span style="color:black">
 
 
-1) 
+1) Нет решения.   
 
-Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
-
-
-Скриншоты.  
-
-![Задание 7. Скриншот 1](screenshots/scr7_1.png)  
-![Задание 7. Скриншот 2](screenshots/scr7_2.png)  
-![Задание 7. Скриншот 3](screenshots/scr7_3.png)  
-![Задание 7. Скриншот 4](screenshots/scr7_4.png)  
-![Задание 7. Скриншот 5](screenshots/scr7_5.png)  
-![Задание 7. Скриншот 6](screenshots/scr7_6.png)  
-![Задание 7. Скриншот 7](screenshots/scr7_7.png)  
-![Задание 7. Скриншот 8](screenshots/scr7_8.png)  
 
 
