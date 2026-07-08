@@ -166,13 +166,14 @@ Lock-файл создается автоматически в том же S3 bu
 11) Удаляем каталог ***.terraform*** и ***.terraform.lock.hcl***.  
 12) Включим локальный бэкенд ***backend "local" {}*** и переинициализируемся ***terraform init -migrate-state***.  
 13) Запускаем ***terraform plan***. Terraform выводит предупреждения о значениях для переменных из общего ***terraform.tfvars***, которые в zadanie2 не объявлены. Конфигурация при этом согласована со state, изменений нет.  
-14) 
+14) Пушим проект в гитхаб и делаем запрос на изменение с комментарием.   
 
 
 Файлы root.    
 <a href="./zadanie2/terraform-plan.txt" target="_blank"> ./zadaine2/terraform-plan.txt </a>  
 
-
+Ссылка на PR:  
+[https://github.com/x-optima/terraform5/pull/1](https://github.com/x-optima/terraform5/pull/1) 
 
 Скриншоты.  
 
@@ -207,23 +208,40 @@ Lock-файл создается автоматически в том же S3 bu
 <span style="color:black">
 
 
-1) 
+1) Создаём каталог ***zadanie4*** и файл ***variables.tf***.  
+2) В файле описываем переменные с блоками ***validate***.  
+   ***ip_address*** типа ***string*** - проверка, что значение похоже на валидный IPv4.  
+   ***ip_addresses*** типа ***list(string)*** - проверка, что каждый элемент списка — валидный IPv4.
+   Присваиваем сначала правильные значения в ***defaut***  и убедимся, что ***terraform init/validate*** проходят.    
+3) Для ***variable "ip_address" type = string*** блок ***validate*** содержат ***regex(...)***, которое пытается сопоставить строку с шаблоном IPv4 и ***can(....)***, которая защищает от ошибок, если строка вообще не подходит. Тогда условие даёт ***false***.  
+4) Для списка ***variable "ip_addresses" type = list(string)*** цикл ***for ip in var.ip_addresses*** прогоняет каждый адрес через ту же проверку.***alltrue([...])*** возвращает ***true*** только если все элементы внутри ***true***. Если все адреса валидны, то процедура валидации проходит. Если хоть один адрес неверный, то весь ***alltrue*** даёт ***false***.    
+4) Запускам ***terraform init***, ***terraform console***.  
+5) В консоли проверяем корректный одиночный IP при помощи выражения ***can(regex("^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$","192.168.0.1"))***. Получаем ответ ***true***.    
+6) Некорретный IP при помощи выражения ***can(regex("^(25[0-5]|2[0-4][0-9]|[1]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[1]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[1]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[1]?[0-9][0-9]?)$","1920.1680.0.1"))***. Получаем ответ ***false***.     
+7) Проверяем корректный список IP при помощи того же regex, только применяем его ко всем элементам списка через ***for*** и ***alltrue***.  
+```
+alltrue([
+  for ip in ["192.168.0.1", "1.1.1.1", "127.0.0.1"] :
+  can(regex("^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$", ip))
+])
+```
+```
+alltrue([
+  for ip in ["192.168.0.1", "1.1.1.1", "1270.0.0.1"] :
+  can(regex("^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$", ip))
+])
+```
 
-Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
+Файл.    
+<a href="./zadanie4/variables.tf" target="_blank"> ./zadanie4/variables.tf </a>  
+
 
 
 Скриншоты.  
 
 ![Задание 4. Скриншот 1](screenshots/scr4_1.png)  
 ![Задание 4. Скриншот 2](screenshots/scr4_2.png)  
-![Задание 4. Скриншот 3](screenshots/scr4_3.png)  
-![Задание 4. Скриншот 4](screenshots/scr4_4.png)  
-![Задание 4. Скриншот 5](screenshots/scr4_5.png)  
-![Задание 4. Скриншот 6](screenshots/scr4_6.png)  
-![Задание 4. Скриншот 7](screenshots/scr4_7.png)  
-![Задание 4. Скриншот 8](screenshots/scr4_8.png)  
+
 
 
 ## Дополнительные задания (со звёздочкой*)
@@ -260,11 +278,31 @@ variable "in_the_end_there_can_be_only_one" {
 <span style="color:black">
 
 
-1) 
+1) Создаём каталог ***zadanie5*** и файл ***variables.tf***.  
+2) В файле описываем переменную-строку без заглавных букв ***variable "any_string"*** c блоком ***validate***.
+Выражение ***^[^A-Z]*$*** - шаблон «строка из нуля или более символов, ни один из которых не в диапазоне A–Z», т.е. без заглавных.
+***can(regex(...))*** даёт ***true***, если строка подходит под шаблон, и ***false***, если нет.  
+3) Проверяем:
+```  
+can(regex("^[^A-Z]*$", "lowercase only"))
+```
+```
+can(regex("^[^A-Z]*$", "lowercase only"))
+```
+4) Объявляем переменную ***variable "in_the_end_there_can_be_only_one"*** и блок ***condition***.   
+```
+  condition = (
+      var.in_the_end_there_can_be_only_one.Dunkan !=
+      var.in_the_end_there_can_be_only_one.Connor
+    )
+```
+Если ***Dunkan = true***, ***Connor = false***, тогда значения разные и условие даёт ***true***.  
+Если ***Dunkan = false***, ***Connor = true***, тогда тоже разные. Результат  - ***true***.  
+Недопустимый вариант. Если оба ***true*** или оба ***false***, тогда результат  - ***false*** и выводится сообщение об ошибке.
+5) В консоли протестируем только условие.   
 
-Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
+Файл.    
+<a href="./zadanie5/variables.tf" target="_blank"> ./zadanie5/variables.tf </a>  
 
 
 Скриншоты.  
@@ -293,11 +331,63 @@ variable "in_the_end_there_can_be_only_one" {
 <span style="color:black">
 
 
-1) 
+1) Будем разворачивать собственный GitLab-контур CI/CD в Yandex Cloud, который сможет выполнять Terraform‑команды для создания и удаления инфраструктуры.  
+Всё будет завязано на три слоя: Terraform → Ansible → GitLab CI.      
+2) Создаём каталог ***zadanie6*** и в нём будет проект.  
+3) Файлы:  
+***providers.tf*** подключает провайдер ***yandex-cloud/yandex*** и ***hashicorp/local***, настраивает провайдер ***Yandex*** (cloud_id, folder_id, зона, ключ сервисного аккаунта).  
+***variables.tf*** и ***terraform.tfvars*** описывают входные параметры: идентификаторы облака/каталога, путь к ключу, SSH‑ключ и суффикс ***flow*** для имен ресурсов.  
+***network.tf*** создаёт VPC‑сеть ***develop***, ***NAT‑шлюз***, таблицу маршрутов и две подсети (***develop_a***, ***develop_b***) плюс ***security groups***:  
+***gitlabserver-sg*** описывает доступ извне к GitLab server (SSH 22, HTTP 80, HTTPS 443);  
+***LAN-sg*** разрешает внутренний трафик по 10.0.0.0/8.  
+***main.tf*** создаёт две виртуальные машины: ***yandex_compute_instance.gitlabserver*** — сервер GitLab и ***yandex_compute_instance.gitlabrunner*** — хост для GitLab Runner.  
 
-Файлы root.    
-<a href="providers.tf" target="_blank"> providers.tf </a>  
-<a href="main.tf" target="_blank"> main.tf </a>  
+Обе ВМ получают ***cloud-init*** через шаблон ***cloud_init.tpl***, который создаёт пользователя ***yc-user*** с SSH‑ключом.  
+В конце ***main.tf*** ресурс ***local_file.inventory*** генерирует ***hosts.ini*** с IP‑адресами ВМ и общими Ansible‑переменными.  
+После ***terraform apply*** у нас есть сеть, две ВМ, пользователь yc-user и файл инвентаря для Ansible ***hosts.ini***.  
+
+4) При помощи Ansible превращаем ВМ в GitLab + Runner.  
+Файлы Ansible находятся в каталоге ***/zadanie6/ansible***.    
+***gitlab.yml*** — плейбук, который подключается к группе серверов ***gitlab_servers*** из ***hosts.ini*** и устанавливает GitLab CE. Он ставит зависимости, добавляет репозиторий и через пакет gitlab-ce поднимает инстанс.  
+***EXTERNAL_URL*** задаём так, чтобы GitLab был доступен по IP сервера.  
+***runner.yml*** — плейбук для группы ***gitlab_runners***. Он ставит Docker и зависимости,создаёт каталог ***/srv/gitlab-runner/config***, проверяет наличие ***config.toml***, чтобы не регистрировать ***runner*** повторно, запускает одноразовый контейнер ***gitlab/gitlab-runner*** с командой ***register --non-interactive***, для привязки ***runner*** к GitLab‑серверу по URL и ***registration token*** (из vars.yml), поднимает постоянный контейнер ***gitlab/gitlab-runner***, который затем выполняет ***pipeline job’ы GitLab*** через ***Docker executor***.  
+***vars.yml*** хранит переменную ***gitlab_runner_registration_token***, которую нужно будет заполнить после того, как возьмём токен в GitLab для runner.  
+Таким образом, Ansible настраивает чистые ВМ до рабочей пары ***GitLab server*** + зарегистрированный ***GitLab Runner***.  
+
+5) Когда ***GitLab*** и ***Runner*** готовы, понадобится файл ***.gitlab-ci.yml***. Он описан в каталоге ***zadanie6***.  
+Задаёт ***Docker‑image***, в котором будут выполняться все job’ы;  
+Описывает стадии развёртывания инфраструктуры: ***init***, ***validate***, ***plan***, ***apply***, ***destroy***;  
+Команды Terraform в ***.gitlab-ci.yml*** выполняются из корня репозитория. Для корректной работы в этом каталоге должны находиться Terraform‑файлы корневого модуля ***(*.tf)***, либо должен быть явно указан путь к подкаталогу с конфигурацией.    
+Cтадии:  
+***init***        - ***terraform init*** инициализирует backend и провайдеры;  
+***validate***    - ***terraform validate*** проверяет конфиг;  
+***plan***        - ***terraform plan*** строит план изменений;  
+***apply*** (обычно вручную) - применяет план ***terraform apply -auto-approve***;  
+***destroy*** (тоже ручной) - удаляет всю инфраструктуру ***terraform destroy -auto-approve***.  
+
+***GitLab Runner*** получает ***pipeline-job*** от ***GitLab***, запускает контейнер с Terraform‑образом и выполняет Terraform‑команды для управления инфраструктурой в Yandex Cloud.  
+Данная CI/CD‑система может скачать репозиторий с кодом через GitLab и инициализировать инфраструктуру Terraform (***init/plan/apply***).  
+Та же система может уничтожить инфраструктуру (***destroy***).  
+
+6) Для запуска/остановки проекта в каталоге ***zadanie6*** есть два bash-скрипта ***deploy.sh*** и ***destroy.sh***.  
+
+***deploy.sh*** -проверяет наличие ***terraform*** и ***ansible-playbook***, выполняет ***terraform fmt/validate/init/plan/apply***, ждёт появления ***hosts.ini***,запускает ***ansible/gitlab.yml***, даёт паузу, чтобы получить ***runner token*** в ***GitLab*** (***Project -> Settings -> CI/CD -> Runners***) и вставить его в ***ansible/vars.yml***, запускает ***ansible/runner.yml*** для регистрации раннера.  
+
+***destroy.sh*** нужен для удаления инфраструктуры через ***terraform destroy***.  
+7) В стадии ***apply*** наблюдаются ошибки, потому что в рабочем каталоге ***GitLab job*** отсутствуют Terraform‑файлы ***(*.tf)***. Поэтому ***terraform init*** выполняется в пустой директории, а ***terraform apply*** завершается ошибкой ***No configuration files***.  
+
+Файлы zadanie6:  
+<a href="./zadanie6/.gitlab-ci.yml" target="_blank"> .gitlab-ci.yml </a>  
+<a href="./zadanie6/main.tf" target="_blank"> main.tf </a>  
+<a href="./zadanie6/network.tf" target="_blank"> network.tf </a>  
+<a href="./zadanie6/providers.tf" target="_blank"> providers.tf </a>  
+<a href="./zadanie6/variables.tf" target="_blank"> variables.tf </a>  
+<a href="./zadanie6/cloud_init.tpl" target="_blank"> cloud_init.tpl </a>  
+<a href="./zadanie6/deploy.sh" target="_blank"> deploy.sh </a>  
+<a href="./zadanie6/destroy.sh" target="_blank"> destroy.sh </a>  
+<a href="./zadanie6/ansible/gitlab.yml" target="_blank"> /ansible/gitlab.yml </a>  
+<a href="./zadanie6/ansible/runner.yml" target="_blank"> /ansible/runner.yml </a>  
+<a href="./zadanie6/ansible/vars.yml" target="_blank"> /ansible/vars.yml </a>  
 
 
 Скриншоты.  
@@ -310,6 +400,11 @@ variable "in_the_end_there_can_be_only_one" {
 ![Задание 6. Скриншот 6](screenshots/scr6_6.png)  
 ![Задание 6. Скриншот 7](screenshots/scr6_7.png)  
 ![Задание 6. Скриншот 8](screenshots/scr6_8.png)  
+![Задание 6. Скриншот 9](screenshots/scr6_9.png)  
+![Задание 6. Скриншот 10](screenshots/scr6_10.png)  
+![Задание 6. Скриншот 11](screenshots/scr6_11png)  
+![Задание 6. Скриншот 12](screenshots/scr6_12.png)  
+
 
 
 ------

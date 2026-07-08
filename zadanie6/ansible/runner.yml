@@ -1,0 +1,128 @@
+#/zadanie6/runner.yml
+
+---
+#Устанавливает Docker и GitLab Runner на отдельную ВМ
+#Runner регистрируется только один раз, если config.toml еще нет
+
+- name: Install and configure GitLab Runner
+  hosts: gitlab_runners
+  become: yes
+  gather_facts: yes
+
+  vars:
+    ansible_ssh_user: yc-user
+
+  pre_tasks:
+    #Ждём, пока SSH на виртуальной машине станет доступен
+    - name: Wait until SSH is ready
+      wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        delay: 5
+        timeout: 300
+        state: started
+        search_regex: OpenSSH
+
+    #Подключаем файл vars.yml, в котором хранится токен регистрации runner
+    - name: Load variables from vars.yml
+      include_vars:
+        file: vars.yml
+
+  tasks:
+    #Устанавливаем пакеты: docker.io, python3-pip, curl, ca-certificates, apt-transport-https и software-properties-common
+    - name: Install base packages
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - software-properties-common
+          - docker.io
+          - python3-pip
+        state: present
+        update_cache: yes
+
+    #Устанавливаем Docker SDK for Python
+    - name: Install Docker SDK for Python
+      pip:
+        name: docker
+
+    #Запускаем Docker, включаем автозапуск после перезагрузки
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    #Добавляем пользователя yc-user в группу docker
+    - name: Add yc-user to docker group
+      user:
+        name: yc-user
+        groups: docker
+        append: yes
+
+    #Создаём каталог для конфигурации GitLab Runner. В него позже будет записан файл config.toml после регистрации runner
+    - name: Create directory for GitLab Runner config
+      file:
+        path: /srv/gitlab-runner/config
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    #Проверяем, зарегистрирован ли runner ранее. Если config.toml уже есть, повторную регистрацию делать не нужно
+    - name: Check if runner is already registered
+      stat:
+        path: /srv/gitlab-runner/config/config.toml
+      register: runner_config
+
+    #Одноразовая регистрация GitLab Runner через docker run
+    #Запускается временный контейнер gitlab/gitlab-runner, который выполняет команду register
+    - name: Register GitLab Runner one time
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - -v
+          - /srv/gitlab-runner/config:/etc/gitlab-runner
+          - -v
+          - /var/run/docker.sock:/var/run/docker.sock
+          - gitlab/gitlab-runner:latest
+          - register
+          - --non-interactive
+          - --url
+          - "http://{{ hostvars[groups['gitlab_servers'][0]]['ansible_host'] }}"
+          - --token
+          - "{{ gitlab_runner_registration_token }}"
+          - --executor
+          - docker
+          - --docker-image
+          - "hashicorp/terraform:1.5.7"
+      when: not runner_config.stat.exists
+
+    #Поднимаем постоянный контейнер GitLab Runner. Он будет работать как сервис и принимать job'ы из GitLab
+    - name: Check if gitlab-runner container exists
+      command: docker ps -a --filter "name=^gitlab-runner$" --format "{{'{{'}}.Names{{'}}'}}"
+      register: gitlab_runner_container
+      changed_when: false
+
+    - name: Start persistent GitLab Runner
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - -d
+          - --name
+          - gitlab-runner
+          - --restart
+          - always
+          - --network
+          - host
+          - -v
+          - /srv/gitlab-runner/config:/etc/gitlab-runner
+          - -v
+          - /var/run/docker.sock:/var/run/docker.sock
+          - gitlab/gitlab-runner:latest
+          - run
+      when: gitlab_runner_container.stdout == ""

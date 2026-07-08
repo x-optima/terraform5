@@ -1,0 +1,44 @@
+#/zadanie6/.gitlab-ci.yml
+
+# Pipeline для Terraform:
+# 1) init
+# 2) apply
+# 3) destroy
+
+image:
+  name: hashicorp/terraform:1.5.7
+  entrypoint: [""]
+
+stages:
+  - init
+  - apply
+  - destroy
+
+#Папка, где лежит Terraform-конфиг задания 6
+variables:
+  TF_ROOT: "zadanie6"
+
+before_script:
+  #Переходим в каталог Terraform-конфига
+  #- cd "$TF_ROOT"
+  - terraform --version
+
+init:
+  stage: init
+  script:
+    #Инициализация Terraform
+    - terraform init -input=false
+
+apply:
+  stage: apply
+  script:
+    #Создание инфраструктуры
+    - terraform apply -input=false -auto-approve
+  when: manual
+
+destroy:
+  stage: destroy
+  script:
+    #Удаление инфраструктуры
+    - terraform destroy -input=false -auto-approve
+  when: manual
