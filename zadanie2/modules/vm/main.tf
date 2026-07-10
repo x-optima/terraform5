@@ -7,8 +7,10 @@ terraform {
   required_providers {
     yandex = {
       source = "yandex-cloud/yandex"
+      version = "0.213.0"
     }
   }
+  required_version = ">= 1.12.0"
 }
 
 #Идентификатор образа по семейству образов
@@ -18,6 +20,9 @@ data "yandex_compute_image" "image" {
 
 #Создаём виртуальную машину
 resource "yandex_compute_instance" "vm" {
+#checkov:skip=CKV_YC_2: Public IP is intentionally enabled for educational demo access
+#checkov:skip=CKV_YC_11: Security groups are not used in this educational example
+
   #Имя виртуальной машины
   name = var.vm_name
 

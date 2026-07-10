@@ -1,0 +1,81 @@
+#/zadanie6/gitlab.yml
+
+# Плейбук устанавливает GitLab CE на отдельную виртуальную машину из официального репозитория GitLab
+
+- name: Install GitLab server
+  
+  hosts: gitlab_servers
+  become: yes
+  gather_facts: yes
+
+  vars:
+    #Явно указываем пользователя, созданного через cloud-init
+    ansible_ssh_user: yc-user
+
+    # Внешний URL GitLab.
+    gitlab_external_url: "http://{{ ansible_host }}"
+
+    #Почта root-пользователя GitLab используется при первичной инициализации GitLab
+    gitlab_root_email: "admin@example.com"
+
+    #Пароль root-пользователя GitLab.
+    gitlab_root_password: "StrongPassword123!"
+
+  pre_tasks:
+    #Ждём, пока SSH на целевой ВМ станет доступен.
+    - name: Wait until SSH is ready
+      wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        delay: 5
+        timeout: 300
+        state: started
+        search_regex: OpenSSH
+
+  tasks:
+    #Устанавливаем пакеты, необходимые для GitLab CE.
+    - name: Install required packages for GitLab
+      apt:
+        name:
+          - curl
+          - openssh-server
+          - ca-certificates
+          - tzdata
+          - perl
+        state: present
+        update_cache: yes
+
+    #Убеждаемся, что SSH-сервис запущен и добавлен в автозапуск. Это важно, чтобы сервер оставался доступным после перезагрузки
+    - name: Enable SSH service
+      service:
+        name: ssh
+        state: started
+        enabled: yes
+
+    #Добавляем официальный репозиторий GitLab CE. Скрипт настройки репозитория предоставляется самим GitLab
+    - name: Add GitLab CE repository
+      shell: curl --location "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh" | bash
+      args:
+        executable: /bin/bash
+
+    # Устанавливаем пакет gitlab-ce
+    # Во время установки передаём:
+    # - EXTERNAL_URL: адрес, по которому будет доступен GitLab
+    # - GITLAB_ROOT_EMAIL: почта администратора root
+    # - GITLAB_ROOT_PASSWORD: пароль root
+    # GitLab официально поддерживает такую передачу переменных окружения на этапе первичной установки 
+    - name: Install GitLab CE
+      apt:
+        name: gitlab-ce
+        state: present
+      environment:
+        EXTERNAL_URL: "{{ gitlab_external_url }}"
+        GITLAB_ROOT_EMAIL: "{{ gitlab_root_email }}"
+        GITLAB_ROOT_PASSWORD: "{{ gitlab_root_password }}"
+
+    # Выполняем reconfigure для применения конфигурации GitLab
+    # Команда gitlab-ctl reconfigure запускает внутреннюю настройку omnibus-пакета
+    # changed_when: false оставляем, чтобы Ansible не помечал задачу как изменившую систему при каждом запуске playbook.
+    - name: Reconfigure GitLab
+      command: gitlab-ctl reconfigure
+      changed_when: false

@@ -1,16 +1,16 @@
 #./env/vpc/variables.tf 
 
 #Публичный SSH-ключ, который для cloud-init. Будет добавлен в список authorized_keys пользователя ВМ
-variable "ssh_public_key" {
-  type        = string
-  description = "Публичный SSH-ключ"
-}
+#variable "ssh_public_key" {
+#  type        = string
+#  description = "Публичный SSH-ключ"
+#}
 
 #Имя пользователя, которое будет создано в ВМ через cloud-init
-variable "vm_user" {
-  type    = string
-  default = "ubuntu"
-}
+#variable "vm_user" {
+#  type    = string
+#  default = "ubuntu"
+#}
 
 #Идентификатор облака Yandex Cloud
 variable "cloud_id" {
